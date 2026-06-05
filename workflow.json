@@ -1,0 +1,93 @@
+{
+  "name": "Lead Catcher — formulario a Sheets + email",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "lead",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "id": "b1c2d3e4-0001-4a00-8000-000000000001",
+      "name": "Webhook (recibe lead)",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [240, 300],
+      "webhookId": "lead-catcher-webhook"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            { "id": "1", "name": "name", "value": "={{ $json.body.name }}", "type": "string" },
+            { "id": "2", "name": "email", "value": "={{ $json.body.email }}", "type": "string" },
+            { "id": "3", "name": "message", "value": "={{ $json.body.message }}", "type": "string" },
+            { "id": "4", "name": "received_at", "value": "={{ $json.body.received_at }}", "type": "string" }
+          ]
+        },
+        "options": {}
+      },
+      "id": "b1c2d3e4-0002-4a00-8000-000000000002",
+      "name": "Normalizar campos",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [460, 300]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": { "__rl": true, "value": "REEMPLAZA_CON_TU_SHEET_ID", "mode": "id" },
+        "sheetName": { "__rl": true, "value": "Leads", "mode": "name" },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {}
+        },
+        "options": {}
+      },
+      "id": "b1c2d3e4-0003-4a00-8000-000000000003",
+      "name": "Guardar en Google Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [680, 300],
+      "credentials": {
+        "googleSheetsOAuth2Api": { "id": "REEMPLAZA", "name": "Google Sheets account" }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json.email }}",
+        "subject": "¡Gracias por escribirnos, {{ $json.name }}!",
+        "emailType": "text",
+        "message": "Hola {{ $json.name }},\n\nHemos recibido tus datos y te responderemos muy pronto.\n\nUn saludo.",
+        "options": {}
+      },
+      "id": "b1c2d3e4-0004-4a00-8000-000000000004",
+      "name": "Email de bienvenida",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [900, 300],
+      "credentials": {
+        "gmailOAuth2": { "id": "REEMPLAZA", "name": "Gmail account" }
+      }
+    }
+  ],
+  "connections": {
+    "Webhook (recibe lead)": {
+      "main": [[{ "node": "Normalizar campos", "type": "main", "index": 0 }]]
+    },
+    "Normalizar campos": {
+      "main": [[{ "node": "Guardar en Google Sheets", "type": "main", "index": 0 }]]
+    },
+    "Guardar en Google Sheets": {
+      "main": [[{ "node": "Email de bienvenida", "type": "main", "index": 0 }]]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false,
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}
